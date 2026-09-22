@@ -10,8 +10,8 @@ apart from "web logic" (Flask routes, request handling). This means:
      without touching your Flask routes.
 """
 
-from collections import OrderedDict
 import threading
+from collections import OrderedDict
 
 from deep_translator import GoogleTranslator
 from deep_translator.exceptions import LanguageNotSupportedException
@@ -123,7 +123,7 @@ def translate_text(
             "error_code": "unsupported_language",
         }
 
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001
         return {
             "success": False,
             "error": f"Translation failed: {e}",

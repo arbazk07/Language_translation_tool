@@ -28,8 +28,11 @@ def create_app(translator_cls=None, rate_limit_enabled: bool = True) -> Flask:
         app=flask_app,
         key_func=get_remote_address,
         default_limits=["200 per day", "50 per hour"],
+        storage_uri=os.environ.get("RATELIMIT_STORAGE_URI", "memory://"),
         enabled=rate_limit_enabled,
     )
+    # Keep a strong reference on the app so flask-limiter's weakref stays alive
+    flask_app.extensions["limiter_instance"] = limiter
 
     @flask_app.errorhandler(429)
     def handle_rate_limit(_err):

@@ -30,6 +30,9 @@ let lastTargetLangCode = "es"; // tracks selected target language for text-to-sp
 async function loadLanguages() {
   try {
     const response = await fetch("/api/languages");
+    if (!response.ok) {
+      throw new Error(`HTTP ${response.status}`);
+    }
     const languages = await response.json(); // e.g. {"english": "en", "spanish": "es", ...}
 
     // Populate the TARGET dropdown (every real language, no "auto detect" here)
@@ -87,9 +90,12 @@ async function handleTranslate() {
 
     const result = await response.json();
 
-    if (result.success) {
+    if (response.ok && result.success) {
+      lastTargetLangCode = targetLangSelect.value;
       renderTranslation(result.translated_text);
       playTransitAnimation(result.translated_text);
+    } else if (response.status === 429) {
+      showError(result.error || "Too many requests — please wait a moment.");
     } else {
       showError(result.error || "Something went wrong. Try again.");
     }
@@ -302,5 +308,8 @@ sourceText.addEventListener("keydown", (e) => {
 /* ============================================
    INIT
    ============================================ */
+targetLangSelect.addEventListener("change", () => {
+  lastTargetLangCode = targetLangSelect.value;
+});
 translateBtn.addEventListener("click", handleTranslate);
 loadLanguages();

@@ -55,7 +55,22 @@ cd backend
 python app.py
 ```
 
-Open `http://localhost:5000` in your browser.
+Open `http://localhost:5000` in your browser. Configure `FLASK_DEBUG=true`,
+`PORT=5000`, or `RATELIMIT_STORAGE_URI` via environment variables as needed.
+
+## Running tests
+
+```bash
+pytest -v
+ruff check backend tests
+```
+
+## Recent Engineering Improvements
+
+- Added a thread-safe bounded LRU translation cache (256 entries) and same-language short-circuiting to avoid redundant external API calls.
+- Returned semantic HTTP status codes (`400` validation/unsupported language, `429` JSON rate limit, `502` upstream error) plus `GET /api/health`.
+- Fixed Text-to-Speech voice sync when switching the target language dropdown without clicking Swap.
+- Added offline `pytest` unit tests and GitHub Actions lint/test CI.
 
 ## Notes
 
